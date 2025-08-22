@@ -57,7 +57,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     }
 
     private void showNotification(String title, String body) {
-        // Valores por defecto si no se proporcionan
+        // Valores por defecto si no se proporcionan desde FCM
         if (title == null || title.isEmpty()) {
             title = "Actualización de Beca";
         }
@@ -67,23 +67,24 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
         createNotificationChannel();
 
-        // NOTIFICACIÓN SIN ABRIR NADA AL TOCAR
         NotificationCompat.Builder notificationBuilder =
                 new NotificationCompat.Builder(this, CHANNEL_ID)
-                        .setSmallIcon(R.drawable.ic_launcher_foreground) // Cambia por tu icono
-                        .setContentTitle(title)
-                        .setContentText(body)
+                        .setSmallIcon(R.drawable.ic_launcher_foreground) // Icono obligatorio
+                        .setContentTitle(title) // 🔹 Título visible en teléfono y reloj
+                        .setContentText(body)   // 🔹 Texto visible en teléfono y reloj
+                        .setStyle(new NotificationCompat.BigTextStyle()
+                                .bigText(body)) // 🔹 Para que se vea completo si es largo
                         .setAutoCancel(true)
                         .setPriority(NotificationCompat.PRIORITY_HIGH);
-        // SIN setContentIntent() = no abre nada
 
         NotificationManager notificationManager =
                 (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
         notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build());
 
-        Log.d(TAG, "Notificación mostrada: " + title);
+        Log.d(TAG, "Notificación mostrada: " + title + " - " + body);
     }
+
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
